@@ -193,7 +193,7 @@ not on a flag.
 
 ## Running it
 
-Requires Go 1.25 to build. The SQLite driver is `modernc.org/sqlite`, which is pure Go, so the
+Requires Go 1.26 to build; `go.mod` names the toolchain release. The SQLite driver is `modernc.org/sqlite`, which is pure Go, so the
 binary is static and needs no cgo, no libc and no external database.
 
 ```bash
