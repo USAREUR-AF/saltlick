@@ -1,0 +1,48 @@
+name: goatcore main
+
+# Informational. The ci workflow runs goatcore's federation package vectors at
+# the release saltlick is pinned to. This one runs them from goatcore's main
+# branch, on a schedule, so a vector added there that saltlick reads differently
+# is seen before the release that carries it. It runs on no pull request and
+# blocks nothing: a red run here means move the pin with a fix, or report the
+# vector to goatcore.
+
+on:
+  schedule:
+    - cron: "17 5 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  goatcore-vectors:
+    name: goatcore vectors at main
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          repository: USAREUR-AF/goatcore
+          ref: main
+          path: goatcore
+          persist-credentials: false
+          sparse-checkout: |
+            ops/federation/vectors
+            ops/federation/vectors-v2
+
+      - name: the goatcore commit read
+        run: git -C goatcore rev-parse HEAD
+
+      - uses: actions/setup-go@40f1582b2485089dde7abd97c1529aa768e1baff # v5
+        with:
+          go-version-file: go.mod
+          check-latest: true
+
+      - name: every goatcore vector package, through internal/pkgv1
+        env:
+          GOATCORE_DIR: ${{ github.workspace }}/goatcore
+        run: go test -count=1 -v -run '^TestGoatcoreVectors$' ./internal/pkgv1/
