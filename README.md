@@ -489,6 +489,25 @@ checks this repository's canonicalisation against a signature produced by a diff
 implementation; `TestRefusesAValidPackageThatCarriesAnOffer` checks that a real, valid,
 correctly signed package is still refused as a directory entry.
 
+### Tested against goatcore
+
+The federation package format and its conformance vectors are goatcore's
+(`ops/federation/vectors` for v1, `ops/federation/vectors-v2` for v2). saltlick is released
+separately and reads the same packages with its own code, so CI runs every vector package
+through `internal/pkgv1` and holds it to the outcome the vectors state
+(`TestGoatcoreVectors` in `internal/pkgv1/goatcore_vectors_test.go`).
+
+| | |
+|---|---|
+| The goatcore release tested against | the `goatbuilder/v*` tag and commit in `internal/pkgv1/testdata/goatcore.pin` |
+| On every pull request | job `goatcore vectors at the pinned release` in `.github/workflows/ci.yml` |
+| Daily, informational | `.github/workflows/goatcore-main.yml` runs the same test on goatcore `main`; it blocks nothing |
+| Locally | `GOATCORE_DIR=<a goatcore checkout> go test -run TestGoatcoreVectors ./internal/pkgv1/`; without `GOATCORE_DIR` the test is skipped |
+
+A directory holds one party's package at a time and does not compose a pair, so each vector
+is read as a hosted package and the key it should verify under. Not built: a run of goatcore's
+own directory client against a saltlick built from the pull request.
+
 ## Governance
 
 Each coalition or alliance runs its own instance. There is no global one.
