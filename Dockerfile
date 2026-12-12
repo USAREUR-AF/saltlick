@@ -3,7 +3,8 @@
 # saltlick builds to a single static binary. The SQLite driver is
 # modernc.org/sqlite, which is pure Go, so CGO_ENABLED=0 holds and the runtime
 # image needs no libc, no shell and no package manager.
-FROM golang:1.25-alpine AS build
+# Both base images are pinned by digest; the tag is kept for the reader.
+FROM golang:1.26.12-alpine@sha256:d8fb4fff81351d1107e8cf6e1e542e556dcb78bb55e70631c65813e4a4e685dd AS build
 WORKDIR /src
 
 COPY go.mod go.sum ./
@@ -21,7 +22,7 @@ RUN CGO_ENABLED=0 GOFLAGS=-trimpath go build \
 # does not have to.
 RUN mkdir -p /out/data && chown -R 65532:65532 /out/data
 
-FROM gcr.io/distroless/static-debian12:nonroot
+FROM gcr.io/distroless/static-debian12:nonroot@sha256:afa5c872c891853ca7fcf1f12c3edb23f7eeef36189728842dd51042ff57f7ab
 COPY --from=build /out/saltlick /saltlick
 COPY --from=build --chown=65532:65532 /out/data /data
 
