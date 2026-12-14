@@ -14,6 +14,8 @@ record**: where the party's signed package can be fetched, and that package's di
 recognition-only [federation package](SPEC.md) — who the party is, what its trust anchor is,
 what its fabric can do — is accepted too. The body's `spec` member says which it is.
 
+[Run the server locally](#running-it) and check its health from a second terminal.
+
 ## The invariant
 
 **Advisory, never authoritative. Being listed grants access to nothing.**
@@ -196,12 +198,29 @@ not on a flag.
 Requires Go 1.25 to build. The SQLite driver is `modernc.org/sqlite`, which is pure Go, so the
 binary is static and needs no cgo, no libc and no external database.
 
+From the repository root, use Make to build the binary and run the
+formatting, vet and test checks.
+
 ```bash
-make build                       # ./saltlick
-make test                        # the whole suite
-make check                       # gofmt, go vet, go test — the Go half of CI
-./saltlick serve -db saltlick.db        # binds 127.0.0.1:8080
+make build
+make check
 ```
+
+To start the server with the default loopback address, run the following
+command in a writable directory containing the binary.
+
+```bash
+./saltlick serve -db saltlick.db
+```
+
+In a second terminal, use curl to check the server.
+
+```bash
+curl --fail --show-error http://127.0.0.1:8080/healthz
+```
+
+Expect HTTP 200 and a JSON response with `"status": "ok"` and an advisory.
+Press Ctrl+C in the first terminal to stop the server.
 
 `-addr`, or `SALTLICK_ADDR`, moves it. `-db`, or `SALTLICK_DB`, names the database file; the
 file is created on first start if the directory exists and is writable.
