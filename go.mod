@@ -1,6 +1,8 @@
 module github.com/usareur-af/saltlick
 
-go 1.25.0
+go 1.26.0
+
+toolchain go1.26.12
 
 require modernc.org/sqlite v1.58.0
 
