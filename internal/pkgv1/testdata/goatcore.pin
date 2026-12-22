@@ -1,0 +1,6 @@
+# The goatcore release saltlick is tested against (README, "Tested against goatcore").
+# CI checks goatcore out at this commit and runs its federation package vectors through
+# internal/pkgv1 (goatcore_vectors_test.go). To move the pin, set both lines to a newer
+# goatbuilder/v* tag and the commit it names, and see the job pass.
+tag=goatbuilder/v0.18.10
+commit=ae444a34b827be32a15ebf2232aec16965a64fa5
